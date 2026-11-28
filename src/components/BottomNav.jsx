@@ -2,10 +2,10 @@ import { NavLink } from 'react-router-dom'
 import Icon from './Icon.jsx'
 
 const items = [
-  { to: '/home', icon: 'home', label: 'Home' },
-  { to: '/orders', icon: 'list', label: 'Orders' },
-  { to: '/customers', icon: 'users', label: 'Customers' },
-  { to: '/settings', icon: 'settings', label: 'Settings' },
+  { to: '/admin/dashboard', icon: 'home', label: 'Home' },
+  { to: '/admin/orders', icon: 'list', label: 'Orders' },
+  { to: '/admin/customers', icon: 'users', label: 'Customers' },
+  { to: '/admin/settings', icon: 'settings', label: 'Settings' },
 ]
 
 export default function BottomNav() {

@@ -3,26 +3,27 @@ import Icon from '../components/Icon.jsx'
 import StatusBar from '../components/StatusBar.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
-
-const stats = [
-  { label: 'Total Orders', value: '24', change: '↑ 12%', color: 'blue', icon: 'cart' },
-  { label: 'Active Customers', value: '18', change: '↑ 8%', color: 'green', icon: 'users' },
-  { label: 'On Delivery', value: '6', change: '↑ 5%', color: 'purple', icon: 'bike' },
-  { label: 'Completed', value: '16', change: '↑ 10%', color: 'amber', icon: 'star' },
-]
-
-const recentOrders = [
-  { id: '#AQR-48920', name: 'Juan Dela Cruz', time: '3:20 PM', status: 'Preparing', amount: '₱ 320.00' },
-  { id: '#AQR-48919', name: 'Maria Santos', time: '2:45 PM', status: 'Out for Delivery', amount: '₱ 560.00' },
-  { id: '#AQR-48918', name: 'Rafael Reyes', time: '2:30 PM', status: 'Preparing', amount: '₱ 450.00' },
-  { id: '#AQR-48917', name: 'Ana Lopez', time: '1:50 PM', status: 'Placed', amount: '₱ 280.00' },
-  { id: '#AQR-48916', name: 'Carlos Mendoza', time: '1:20 PM', status: 'Delivered', amount: '₱ 390.00' },
-]
+import { useSimulation } from '../context/SimulationContext.jsx'
 
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const { orders } = useSimulation()
   const firstName = user?.name?.split(' ')[0] || 'Admin'
+
+  const totalOrders = orders.length
+  const activeCustomers = new Set(orders.map(o => o.name)).size
+  const onDelivery = orders.filter(o => o.status === 'Out for Delivery').length
+  const completed = orders.filter(o => o.status === 'Delivered').length
+
+  const stats = [
+    { label: 'Total Orders', value: totalOrders, change: '↑ 12%', color: 'blue', icon: 'cart' },
+    { label: 'Active Customers', value: activeCustomers, change: '↑ 8%', color: 'green', icon: 'users' },
+    { label: 'On Delivery', value: onDelivery, change: '↑ 5%', color: 'purple', icon: 'bike' },
+    { label: 'Completed', value: completed, change: '↑ 10%', color: 'amber', icon: 'star' },
+  ]
+
+  const recentOrders = orders.slice(0, 5)
 
   return (
     <div className="screen">
@@ -65,12 +66,12 @@ export default function Home() {
         <div className="recent-orders-card">
           <div className="recent-orders-header">
             <h3>Recent Orders</h3>
-            <Link to="/orders">View All</Link>
+            <Link to="/admin/orders">View All</Link>
           </div>
 
           <div className="order-list-mini">
             {recentOrders.map((order) => (
-              <div key={order.id} className="order-item" onClick={() => navigate('/orders')}>
+              <div key={order.id} className="order-item" onClick={() => navigate('/admin/order-details', { state: { order } })}>
                 <div className="order-item-icon">
                   <Icon name="cart" size={18} />
                 </div>

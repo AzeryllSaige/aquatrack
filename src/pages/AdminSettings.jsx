@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx'
 import Icon from '../components/Icon.jsx'
 import StatusBar from '../components/StatusBar.jsx'
 import BottomNav from '../components/BottomNav.jsx'
+import { useSimulation } from '../context/SimulationContext.jsx'
 
 const settingsSections = [
   {

@@ -3,6 +3,7 @@ import { SimulationProvider } from './context/SimulationContext.jsx'
 import PhoneFrame from './components/PhoneFrame.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import SessionTimeout from './components/SessionTimeout.jsx'
+import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx'
@@ -26,8 +27,9 @@ export default function App() {
   return (
     <PhoneFrame>
       <SimulationProvider>
-        <Routes>
-          <Route path="/" element={<Navigate to="/login" replace />} />
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/" element={<Navigate to="/login" replace />} />
 
           {/* public */}
           <Route path="/login" element={<Login />} />
@@ -55,6 +57,7 @@ export default function App() {
           {/* Catch-all admin route - must come after specific routes */}
           <Route path="/admin/*" element={customerOnly(<Placeholder title="Admin" />)} />
         </Routes>
+        </ErrorBoundary>
         <SessionTimeout />
       </SimulationProvider>
     </PhoneFrame>

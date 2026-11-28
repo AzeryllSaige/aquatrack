@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import StatusBar from '../components/StatusBar.jsx'
@@ -7,12 +7,19 @@ import { isEmail } from '../utils/validators.js'
 
 export default function Login() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { user, login } = useAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  // If user is already logged in and explicitly visits /login, redirect to their home
+  useEffect(() => {
+    if (user) {
+      navigate(homeForRole(user.role), { replace: true })
+    }
+  }, [user, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -21,8 +28,8 @@ export default function Login() {
     setError('')
     setBusy(true)
     try {
-      const user = await login(email, password)
-      navigate(homeForRole(user.role), { replace: true })
+      const u = await login(email, password)
+      navigate(homeForRole(u.role), { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -31,7 +38,7 @@ export default function Login() {
   }
 
   return (
-    <div className="screen">
+    <div className="screen" style={{ overflowY: 'auto' }}>
       <StatusBar />
       <form className="login-card" onSubmit={handleSubmit} noValidate>
         <div className="login-brand">
@@ -75,7 +82,7 @@ export default function Login() {
         <p className="login-foot">
           Don't have an account? <Link to="/register" className="link-bold">Register</Link>
         </p>
-        <p className="demo-hint">Demo account: ivan@example.com / Password123</p>
+        <p className="demo-hint">Demo accounts: admin@example.com or ivan@example.com / Password123</p>
       </form>
     </div>
   )

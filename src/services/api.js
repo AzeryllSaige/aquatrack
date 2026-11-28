@@ -15,12 +15,22 @@ const MOCK_CODE = '123456' // the "email" verification code in mock mode
 
 const seedUsers = [
   { id: 1, name: 'Ivan Santos', email: 'ivan@example.com', password: 'Password123', role: 'customer' },
+  { id: 2, name: 'Admin User', email: 'admin@example.com', password: 'Password123', role: 'admin' },
 ]
 
 function readUsers() {
   try {
     const raw = localStorage.getItem(USERS_KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) {
+      const users = JSON.parse(raw)
+      // Ensure admin exists in localStorage if it was previously seeded without it
+      if (!users.find(u => u.email === 'admin@example.com')) {
+        const updated = [...users, seedUsers[1]]
+        localStorage.setItem(USERS_KEY, JSON.stringify(updated))
+        return updated
+      }
+      return users
+    }
   } catch { /* ignore */ }
   localStorage.setItem(USERS_KEY, JSON.stringify(seedUsers))
   return seedUsers
@@ -32,7 +42,8 @@ export const MOCK_VERIFICATION_CODE = MOCK_CODE
 
 export async function login(email, password) {
   await delay()
-  const user = readUsers().find((u) => u.email.toLowerCase() === email.trim().toLowerCase())
+  const users = readUsers()
+  const user = users.find((u) => u.email.toLowerCase() === email.trim().toLowerCase())
   if (!user || user.password !== password) {
     // generic message on purpose: do not reveal which part was wrong
     throw new Error('Email or password is incorrect.')

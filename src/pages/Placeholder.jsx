@@ -9,19 +9,23 @@ export default function Placeholder({ title }) {
   return (
     <div className="screen with-nav">
       <StatusBar />
-      <div className="placeholder">
-        <h1>{title}</h1>
-        <p>This screen hasn't been built yet.</p>
-        {title === 'Profile' && (
-          <>
-            <p style={{ marginTop: 16 }}>Signed in as <strong>{user?.email}</strong></p>
-            <button className="logout-btn" onClick={async () => { await logout(); navigate('/login', { replace: true }) }}>
-              Log out
-            </button>
-          </>
-        )}
+      <div className="screen-content">
+        <div className="placeholder">
+          <h1>{title}</h1>
+          <p>This screen hasn't been built yet.</p>
+          {title === 'Profile' && (
+            <>
+              <p style={{ marginTop: 16 }}>Signed in as <strong>{user?.email}</strong></p>
+              <button className="logout-btn" onClick={async () => { await logout(); navigate('/login', { replace: true }) }}>
+                Log out
+              </button>
+            </>
+          )}
+        </div>
       </div>
-      <BottomNav />
+      <div className="screen-footer">
+        <BottomNav />
+      </div>
     </div>
   )
 }

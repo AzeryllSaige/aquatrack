@@ -7,9 +7,10 @@ import Register from './pages/Register.jsx'
 import ForgotPassword from './pages/ForgotPassword.jsx'
 import Home from './pages/Home.jsx'
 import DeliveryStatus from './pages/DeliveryStatus.jsx'
+import OrderDetails from './pages/OrderDetails.jsx'
 import Placeholder from './pages/Placeholder.jsx'
 
-const customerOnly = (el) => <ProtectedRoute roles={['customer']}>{el}</ProtectedRoute>
+const customerOnly = (el) => <ProtectedRoute roles={['customer', 'admin']}>{el}</ProtectedRoute>
 
 export default function App() {
   return (
@@ -22,11 +23,12 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        {/* customer (protected) */}
+        {/* protected routes */}
         <Route path="/home" element={customerOnly(<Home />)} />
         <Route path="/orders" element={customerOnly(<DeliveryStatus />)} />
-        <Route path="/notifications" element={customerOnly(<Placeholder title="Notifications" />)} />
-        <Route path="/profile" element={customerOnly(<Placeholder title="Profile" />)} />
+        <Route path="/order-details" element={customerOnly(<OrderDetails />)} />
+        <Route path="/customers" element={customerOnly(<Placeholder title="Customers" />)} />
+        <Route path="/settings" element={customerOnly(<Placeholder title="Settings" />)} />
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

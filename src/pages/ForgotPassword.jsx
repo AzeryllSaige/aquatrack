@@ -44,8 +44,9 @@ export default function ForgotPassword() {
   return (
     <div className="screen">
       <StatusBar />
-      <div className="reg-content forgot">
-        <form className="reg-card" onSubmit={handleSubmit} noValidate>
+      <div className="screen-content">
+        <div className="reg-content forgot">
+          <form className="reg-card" onSubmit={handleSubmit} noValidate>
           <AuthCardLogo />
 
           <div>
@@ -82,13 +83,14 @@ export default function ForgotPassword() {
         <p className="forgot-foot">
           Don't have an account? <Link to="/register" className="link-bold-primary">Register</Link>
         </p>
-      </div>
+        </div>
 
       {verified && (
         <Modal title="ACCOUNT VERIFIED" buttonLabel="Back to log in" onClose={() => navigate('/login')}>
           Your AquaTrack account was verified successfully. You can now back to log in.
         </Modal>
       )}
+      </div>
     </div>
   )
 }

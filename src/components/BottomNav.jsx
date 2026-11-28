@@ -3,9 +3,9 @@ import Icon from './Icon.jsx'
 
 const items = [
   { to: '/home', icon: 'home', label: 'Home' },
-  { to: '/orders', icon: 'cart', label: 'Orders' },
-  { to: '/notifications', icon: 'bell', label: 'Notifications' },
-  { to: '/profile', icon: 'user', label: 'Profile' },
+  { to: '/orders', icon: 'list', label: 'Orders' },
+  { to: '/customers', icon: 'users', label: 'Customers' },
+  { to: '/settings', icon: 'settings', label: 'Settings' },
 ]
 
 export default function BottomNav() {
@@ -20,4 +20,3 @@ export default function BottomNav() {
     </nav>
   )
 }
-  

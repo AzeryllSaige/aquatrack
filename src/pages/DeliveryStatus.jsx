@@ -1,136 +1,114 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import StatusBar from '../components/StatusBar.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 
-const timeline = [
-  { title: 'Received', desc: 'Order received · 1:42 PM', state: 'done' },
-  { title: 'Preparing', desc: 'Refill is being prepared · 2:05 PM', state: 'done' },
-  { title: 'Out for delivery', desc: 'Rider is on the way', state: 'current' },
-  { title: 'Delivered', desc: 'Pending', state: 'todo' },
+const orders = [
+  { id: '#AQR-48920', name: 'Juan Dela Cruz', time: 'Today, 3:20 PM', status: 'Preparing', amount: '₱ 320.00', items: '2 items', distance: '2.3 km' },
+  { id: '#AQR-48919', name: 'Maria Santos', time: 'Today, 2:45 PM', status: 'Out for Delivery', amount: '₱ 560.00', items: '1 item', distance: '1.8 km' },
+  { id: '#AQR-48918', name: 'Rafael Reyes', time: 'Today, 2:30 PM', status: 'Preparing', amount: '₱ 450.00', items: '3 items', distance: '4.2 km' },
+  { id: '#AQR-48917', name: 'Ana Lopez', time: 'Today, 1:50 PM', status: 'Placed', amount: '₱ 280.00', items: '1 item', distance: '3.5 km' },
+  { id: '#AQR-48916', name: 'Carlos Mendoza', time: 'Today, 1:20 PM', status: 'Delivered', amount: '₱ 390.00', items: '2 items', distance: '5.1 km' },
+  { id: '#AQR-48915', name: 'Sophie Garcia', time: 'Today, 12:40 PM', status: 'Cancelled', amount: '₱ 220.00', items: '1 item', distance: '0.8 km' },
 ]
 
-function Marker({ style, label, icon, big }) {
-  return (
-    <div className="marker" style={style}>
-      <div className={`marker-dot${big ? ' big' : ''}`}><Icon name={icon} size={big ? 18 : 14} color="#fff" /></div>
-      <div className="marker-label">{label}</div>
-    </div>
-  )
-}
+const filters = ['All', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled']
 
 export default function DeliveryStatus() {
   const navigate = useNavigate()
+  const [activeFilter, setActiveFilter] = useState('All')
+  const [search, setSearch] = useState('')
+
+  const filteredOrders = orders.filter(order => {
+    const matchesFilter = activeFilter === 'All' || order.status === activeFilter
+    const matchesSearch = order.id.toLowerCase().includes(search.toLowerCase()) ||
+                          order.name.toLowerCase().includes(search.toLowerCase())
+    return matchesFilter && matchesSearch
+  })
+
   return (
-    <div className="screen with-nav">
-      <StatusBar />
-      <div className="ds-header">
-        <div className="ds-header-left">
-          <button className="back-btn" onClick={() => navigate('/home')} aria-label="Back">
-            <Icon name="arrow-left" size={18} color="#0b6e99" />
-          </button>
-          <span className="ds-title">Delivery Status</span>
-        </div>
-        <span className="ds-badge">On the way</span>
-      </div>
+    <div className="screen">
+      <div className="screen-header">
+        <StatusBar />
+        <div className="orders-header">
+          <div className="orders-header-top">
+            <button className="icon-btn" onClick={() => navigate('/home')}>
+              <Icon name="arrow-left" size={20} color="#0b6e99" />
+            </button>
+            <div className="orders-title-group">
+              <h1 className="orders-page-title">Orders</h1>
+              <p className="orders-page-sub">Manage and track all customer orders.</p>
+            </div>
+          </div>
 
-      <div className="ds-body">
-        <div className="ds-order">
-          <span className="muted13">Order Number</span>
-          <span className="ds-order-no">#ORD-2024-08471</span>
-        </div>
+          <div className="search-bar">
+            <Icon name="search" size={18} color="#71849f" />
+            <input
+              type="text"
+              placeholder="Search order number, customer name..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
 
-        <div className="eta-card">
-          <div className="eta-icon"><Icon name="clock" size={24} color="#0b6e99" /></div>
-          <div>
-            <div className="muted12">Expected Delivery</div>
-            <div className="eta-time">Today, 3:30 PM</div>
-            <div className="eta-away">Estimated 45 min away</div>
+          <div className="filter-scroll">
+            {filters.map(filter => (
+              <button
+                key={filter}
+                className={`filter-chip ${activeFilter === filter ? 'active' : ''}`}
+                onClick={() => setActiveFilter(filter)}
+              >
+                {filter}
+              </button>
+            ))}
           </div>
         </div>
+      </div>
 
-        <h2 className="section-title">Order progress</h2>
-        <div className="progress-card">
-          {timeline.map((t, i) => (
-            <div key={t.title} className="tl-row">
-              <div className="tl-rail">
-                <div className={`tl-dot ${t.state}`}>
-                  {t.state === 'done' && <Icon name="check" size={16} color="#fff" strokeWidth={3} />}
-                  {t.state === 'current' && <span className="tl-inner" />}
+      <div className="screen-content">
+        <div className="order-list">
+          {filteredOrders.map((order) => (
+            <div key={order.id} className="order-card-admin" onClick={() => navigate('/order-details')}>
+              <div className="order-card-row">
+                <div className="order-card-icon">
+                  <Icon name="cart" size={20} color="#0b6e99" />
                 </div>
-                {i < timeline.length - 1 && <div className={`tl-line ${t.state === 'done' ? 'done' : ''}`} />}
+                <div className="order-card-info">
+                  <div className="order-card-id-row">
+                    <span className="order-card-id">{order.id}</span>
+                    <span className="order-card-amount">{order.amount}</span>
+                  </div>
+                  <div className="order-card-name">{order.name}</div>
+                  <div className="order-card-time">
+                    <Icon name="clock" size={12} color="#71849f" />
+                    <span>{order.time}</span>
+                  </div>
+                </div>
+                <div className="order-card-status">
+                  <span className={`status-pill ${order.status.toLowerCase().replace(/ /g, '-')}`}>
+                    {order.status}
+                  </span>
+                </div>
               </div>
-              <div className={`tl-text ${t.state}`}>
-                <div className="tl-title">{t.title}</div>
-                <div className="tl-desc">{t.desc}</div>
+              <div className="order-card-footer">
+                <div className="order-card-meta">
+                  <Icon name="shopping-bag" size={14} color="#71849f" />
+                  <span>{order.items}</span>
+                </div>
+                <div className="order-card-meta">
+                  <Icon name="map-pin" size={14} color="#71849f" />
+                  <span>{order.distance}</span>
+                </div>
               </div>
             </div>
           ))}
         </div>
-
-        <div className="info-banner">
-          <div className="info-icon"><Icon name="info" size={20} color="#fff" /></div>
-          <div>
-            <div className="info-title">Track your delivery</div>
-            <div className="info-sub">Your rider is 2.3 km away. Real-time tracking is available.</div>
-          </div>
-        </div>
-
-        <h2 className="section-title">Live Tracking</h2>
-        <div className="map-card">
-          <div className="map-head">
-            <div>
-              <div className="map-head-title">Rider is on the way</div>
-              <div className="muted12">Real-time route from restaurant to your door</div>
-            </div>
-            <span className="live-pill">Live</span>
-          </div>
-
-          <div className="map-viewport">
-            <svg className="map-bg" viewBox="0 0 350 220" preserveAspectRatio="none">
-              <rect width="350" height="220" fill="#eaf1f4" />
-              <path d="M200 0 C 230 40, 300 40, 350 70 L350 0 Z" fill="#c7dcea" />
-              <path d="M0 160 C 60 150, 90 200, 150 220 L0 220 Z" fill="#c7dcea" />
-              <g stroke="#fff" strokeWidth="5" fill="none" opacity=".9">
-                <path d="M0 60 L350 100" /><path d="M40 0 L90 220" /><path d="M160 0 L230 220" /><path d="M0 140 L350 170" />
-              </g>
-              <rect x="42" y="34" width="266" height="152" rx="12" fill="none" stroke="#e5e7eb" />
-              <polyline points="74,74 250,74 250,92 96,92 96,110 118,110 118,128 140,128 140,146 162,146 162,164 184,164 184,182 206,182 206,200 228,200 228,218 250,218"
-                fill="none" stroke="#0b6e99" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" opacity=".0" />
-              <polyline points="76,76 250,76 250,94 98,94 98,112 120,112 120,130 142,130 142,148 164,148 164,166 186,166 186,184 208,184 208,202 230,202"
-                fill="none" stroke="#0b6e99" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
-            </svg>
-            <Marker style={{ left: 56, top: 54 }} label="Pickup" icon="map-pin" />
-            <Marker style={{ left: 264, top: 118 }} label="Delivery" icon="map-pin" />
-            <Marker style={{ left: 176, top: 92 }} label="Rider" icon="bike" big />
-
-            <div className="rider-card">
-              <div className="rider-row">
-                <div className="rider-avatar"><Icon name="user" size={16} color="#0b6e99" /></div>
-                <div>
-                  <div className="rider-name">Alex Rivera</div>
-                  <div className="muted11">Rider</div>
-                </div>
-              </div>
-              <div className="rider-divider" />
-              <div className="rider-stats">
-                <div><div className="muted11">ETA</div><div className="rider-stat">3:30 PM</div></div>
-                <div><div className="muted11">Distance</div><div className="rider-stat">2.3 km</div></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="map-foot">
-            <div>
-              <div className="map-foot-title">Track Rider</div>
-              <div className="muted12">Follow the route in real time</div>
-            </div>
-            <button className="live-btn">Live Tracking</button>
-          </div>
-        </div>
       </div>
 
-      <BottomNav />
+      <div className="screen-footer">
+        <BottomNav />
+      </div>
     </div>
   )
 }

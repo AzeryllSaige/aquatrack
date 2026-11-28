@@ -1,6 +1,7 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import StatusBar from '../components/StatusBar.jsx'
+import BottomNav from '../components/BottomNav.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 import AuthCardLogo from '../components/AuthCardLogo.jsx'
 import Modal from '../components/Modal.jsx'
 import PrivacyNotice from '../components/PrivacyNotice.jsx'
@@ -52,7 +53,7 @@ export default function Register() {
   return (
     <div className="screen">
       <StatusBar />
-      <div className="reg-content">
+      <div className="screen-content">
         <form className="reg-card" onSubmit={handleSubmit} noValidate>
           <AuthCardLogo />
 
@@ -102,17 +103,20 @@ export default function Register() {
           <button type="submit" className="reg-btn" disabled={busy}>
             {busy ? <span className="spinner light" /> : 'Create Account'}
           </button>
+
         </form>
 
         <Link to="/login" className="reg-login-link">Already have an account? Log in</Link>
+        {showPrivacy && <PrivacyNotice onClose={() => setShowPrivacy(false)} />}
+        {created && (
+          <Modal title="ACCOUNT CREATED" buttonLabel="Continue to log in" onClose={() => navigate('/login')}>
+            Your AquaTrack account was created successfully. You can now log in.
+          </Modal>
+        )}
       </div>
-
-      {showPrivacy && <PrivacyNotice onClose={() => setShowPrivacy(false)} />}
-      {created && (
-        <Modal title="ACCOUNT CREATED" buttonLabel="Continue to log in" onClose={() => navigate('/login')}>
-          Your AquaTrack account was created successfully. You can now log in.
-        </Modal>
-      )}
+      <div className="screen-footer">
+        <BottomNav />
+      </div>
     </div>
   )
 }

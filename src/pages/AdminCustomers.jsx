@@ -1,102 +1,74 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import StatusBar from '../components/StatusBar.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import { useSimulation } from '../context/SimulationContext.jsx'
+import { formatOrderDateTime } from '../services/simulationRepository.js'
 
 export default function AdminCustomers() {
   const navigate = useNavigate()
-  const { customers } = useSimulation()
+  const { customers, orders } = useSimulation()
   const [searchQuery, setSearchQuery] = useState('')
 
-  const filteredCustomers = customers.filter((customer) => {
-    const matchesSearch = !searchQuery ||
-      customer.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      customer.phone.includes(searchQuery) ||
-      customer.email.toLowerCase().includes(searchQuery)
-    return matchesSearch
-  })
+  const visibleCustomers = useMemo(() => customers.filter((customer) => {
+    const query = searchQuery.trim().toLowerCase()
+    return !query || [customer.name, customer.phone, customer.email].some((value) => value.toLowerCase().includes(query))
+  }), [customers, searchQuery])
 
   return (
-    <div className="screen">
-      <div className="screen-header">
+    <div className="screen figma-screen">
+      <div className="screen-header figma-header">
         <StatusBar />
-        <header className="customers-header">
-          <div className="customers-header-top">
-            <div className="customers-title-group">
-              <div className="customers-page-title">Customers</div>
-              <div className="customers-page-sub">Manage all customer accounts</div>
-            </div>
+        <header className="figma-customers-header">
+          <div className="figma-customers-title">
+            <h1>Customers</h1>
+            <p>Manage your customer base.</p>
           </div>
-          <div className="search-bar">
-            <Icon name="search" size={18} color="#94a3b8" />
+          <label className="figma-search">
+            <Icon name="search" size={17} />
             <input
-              type="text"
+              type="search"
               placeholder="Search customers..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Search customers"
             />
-          </div>
+          </label>
+          <button type="button" className="figma-filter-chip active">All</button>
         </header>
       </div>
-
-      <main className="screen-content">
-        <div className="customer-list">
-          {filteredCustomers.length > 0 ? (
-            filteredCustomers.map((customer) => (
-              <div
+      <main className="screen-content figma-content figma-customers-content">
+        <div className="figma-customer-list">
+          {visibleCustomers.length ? visibleCustomers.map((customer) => {
+            const customerOrders = orders.filter((order) => order.customerId === customer.id)
+            const latestOrder = customerOrders[0]
+            return (
+              <button
+                type="button"
                 key={customer.id}
-                className="customer-card-admin"
-                onClick={() => navigate('/admin/customer-details', { state: { customer } })}
+                className="figma-customer-row"
+                onClick={() => navigate('/admin/customer-details', { state: { customerId: customer.id } })}
               >
-                <div className="customer-card-row">
-                  <div className="customer-card-avatar">
-                    <Icon name="user" size={20} />
-                  </div>
-                  <div className="customer-card-info">
-                    <div className="customer-card-id-row">
-                      <div className="customer-card-name">{customer.name}</div>
-                      <div className="customer-card-id">{customer.id}</div>
-                    </div>
-                    <div className="customer-card-contact">
-                      <Icon name="phone" size={12} color="#94a3b8" />
-                      <span>{customer.phone}</span>
-                    </div>
-                    <div className="customer-card-contact">
-                      <Icon name="mail" size={12} color="#94a3b8" />
-                      <span>{customer.email}</span>
-                    </div>
-                  </div>
-                  <div className="customer-card-status">
-                    <span className={`status-pill ${customer.status.toLowerCase()}`}>
-                      {customer.status}
-                    </span>
-                  </div>
-                </div>
-                <div className="customer-card-footer">
-                  <div className="customer-card-meta">
-                    <Icon name="cart" size={12} color="#6b758c" />
-                    <span>{customer.orders} orders</span>
-                  </div>
-                  <div className="customer-card-meta">
-                    <Icon name="droplet" size={12} color="#6b758c" />
-                    <span>{customer.totalSpent}</span>
-                  </div>
-                  <Icon name="chevron-right" size={16} color="#94a3b8" />
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="customer-list-empty">No customers found</div>
-          )}
+                <span className="figma-customer-avatar"><Icon name="user" size={20} /></span>
+                <span className="figma-customer-copy">
+                  <strong>{customer.name}</strong>
+                  <small><Icon name="phone" size={11} /> {customer.phone}</small>
+                  <small><Icon name="mail" size={11} /> {customer.email}</small>
+                  <em>{customer.status === 'active' ? 'Active' : 'Inactive'}</em>
+                </span>
+                <span className="figma-customer-stats">
+                  <strong><Icon name="bag" size={12} /> {customerOrders.length} {customerOrders.length === 1 ? 'order' : 'orders'}</strong>
+                  <small>Last order</small>
+                  <small>{latestOrder ? formatOrderDateTime(latestOrder.placedAt).split(' • ')[0] : 'No orders yet'}</small>
+                </span>
+                <Icon name="chevron-right" size={14} className="figma-row-chevron" />
+              </button>
+            )
+          }) : <div className="figma-empty">No customers found</div>}
         </div>
       </main>
-
-      <div className="screen-footer">
-        <BottomNav />
-      </div>
+      <div className="screen-footer"><BottomNav /></div>
     </div>
   )
 }

@@ -1,78 +1,117 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext.jsx'
 import Icon from '../components/Icon.jsx'
-import StatusBar from '../components/StatusBar.jsx'
-import BottomNav from '../components/BottomNav.jsx'
+import Modal from '../components/Modal.jsx'
+import SettingsPageLayout from '../components/SettingsPageLayout.jsx'
 import { useSimulation } from '../context/SimulationContext.jsx'
+import { isEmail } from '../utils/validators.js'
 
 export default function EditStoreProfile() {
   const navigate = useNavigate()
-  const { user } = useAuth()
   const { storeProfile, updateStoreProfile } = useSimulation()
+  const [draft, setDraft] = useState(() => ({ ...storeProfile }))
+  const [error, setError] = useState('')
   const [saved, setSaved] = useState(false)
 
-  const update = (key) => (e) => {
-    updateStoreProfile({ [key]: e.target.value })
-    setSaved(false)
+  const update = (field) => (event) => {
+    setDraft((current) => ({ ...current, [field]: event.target.value }))
+    setError('')
   }
 
-  const handleSave = () => {
+  const selectLogo = (event) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      setError('Choose an image file for your store logo.')
+      event.target.value = ''
+      return
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError('The logo must be 2 MB or smaller.')
+      event.target.value = ''
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setError('The selected logo could not be read.')
+        return
+      }
+      setDraft((current) => ({ ...current, logoDataUrl: reader.result, logoName: file.name }))
+      setError('')
+    }
+    reader.onerror = () => setError('The selected logo could not be read. Please choose another file.')
+    reader.readAsDataURL(file)
+  }
+
+  const save = (event) => {
+    event.preventDefault()
+    if (!draft.name.trim() || !draft.email.trim() || !draft.phone.trim() || !draft.address.trim()) {
+      setError('Complete all store information before saving.')
+      return
+    }
+    if (!isEmail(draft.email)) {
+      setError('Enter a valid store email address.')
+      return
+    }
+    if (!/^\+?[\d\s()-]{7,20}$/.test(draft.phone.trim())) {
+      setError('Enter a valid store phone number.')
+      return
+    }
+    updateStoreProfile({
+      name: draft.name.trim(),
+      email: draft.email.trim(),
+      phone: draft.phone.trim(),
+      address: draft.address.trim(),
+      logoName: draft.logoName,
+      logoDataUrl: draft.logoDataUrl,
+    })
     setSaved(true)
   }
 
   return (
-    <div className="screen">
-      <div className="screen-header">
-        <StatusBar />
-        <header className="subpage-header">
-          <div className="subpage-header-left">
-            <button className="back-btn" onClick={() => navigate(-1)} aria-label="Go back">
-              <Icon name="arrow-left" size={18} />
-            </button>
-            <div className="subpage-title-group">
-              <div className="subpage-title">Edit Store Profile</div>
-              <div className="subpage-sub">Update your store information</div>
+    <SettingsPageLayout title="Edit Store Profile" subtitle="" showBottomNav={false} contentClassName="store-edit-page">
+      <form className="settings-form-card" onSubmit={save} noValidate>
+        <div className="store-logo-editor">
+          <div className="store-logo-preview">
+            {draft.logoDataUrl ? <img src={draft.logoDataUrl} alt="Store logo preview" /> : <strong>KM</strong>}
+          </div>
+          <div className="store-logo-copy">
+            <strong>Store logo</strong>
+            <small>{draft.logoName || 'Upload an image (max 2 MB)'}</small>
+            <div className="store-logo-actions">
+              <label>Change logo<input type="file" accept="image/*" onChange={selectLogo} /></label>
+              <button type="button" onClick={() => setDraft((current) => ({ ...current, logoDataUrl: '', logoName: '' }))}>Remove</button>
             </div>
           </div>
-        </header>
-      </div>
-
-      <main className="screen-content">
-        <div className="form-card">
-          <div className="field">
-            <label htmlFor="store-name">Store Name</label>
-            <input id="store-name" className="reg-input" value={storeProfile.name} onChange={update('name')} />
-          </div>
-          <div className="field">
-            <label htmlFor="store-tagline">Tagline</label>
-            <input id="store-tagline" className="reg-input" value={storeProfile.tagline} onChange={update('tagline')} />
-          </div>
-          <div className="field">
-            <label htmlFor="store-email">Email</label>
-            <input id="store-email" type="email" className="reg-input" value={storeProfile.email} onChange={update('email')} />
-          </div>
-          <div className="field">
-            <label htmlFor="store-phone">Phone</label>
-            <input id="store-phone" className="reg-input" value={storeProfile.phone} onChange={update('phone')} />
-          </div>
-          <div className="field">
-            <label htmlFor="store-address">Address</label>
-            <textarea id="store-address" className="reg-input form-textarea" value={storeProfile.address} onChange={update('address')} />
-          </div>
-          <div className="field">
-            <label htmlFor="store-permit">Permit Number</label>
-            <input id="store-permit" className="reg-input" value={storeProfile.permit} onChange={update('permit')} />
-          </div>
-          <div className="field">
-            <label htmlFor="store-website">Website</label>
-            <input id="store-website" className="reg-input" value={storeProfile.website} onChange={update('website')} />
-          </div>
-
-          <button className="reg-btn" onClick={handleSave}>Save Changes</button>
-          {saved && <div className="form-ok">Store profile updated successfully.</div>}
         </div>
-      </main>
-    </div>
+        <label className="settings-form-field">
+          <span>Store Name</span>
+          <input value={draft.name} onChange={update('name')} placeholder="Enter store name" />
+        </label>
+        <label className="settings-form-field">
+          <span>Store Address</span>
+          <input value={draft.address} onChange={update('address')} placeholder="Enter full store address" />
+        </label>
+        <label className="settings-form-field">
+          <span>Contact Number</span>
+          <input type="tel" value={draft.phone} onChange={update('phone')} placeholder="+63 9XX XXX XXXX" />
+        </label>
+        <label className="settings-form-field">
+          <span>Email Address</span>
+          <input type="email" value={draft.email} onChange={update('email')} placeholder="store@example.com" />
+        </label>
+        {error && <p className="settings-form-error" role="alert">{error}</p>}
+        <div className="settings-form-actions">
+          <button type="submit" className="settings-primary-button"><Icon name="check" size={14} /> Save changes</button>
+          <button type="button" className="settings-secondary-button" onClick={() => navigate('/admin/store-settings')}>Cancel</button>
+        </div>
+      </form>
+      {saved && (
+        <Modal title="Saved Changes" buttonLabel="Done" onClose={() => navigate('/admin/store-settings')}>
+          Your store profile has been updated successfully.
+        </Modal>
+      )}
+    </SettingsPageLayout>
   )
 }

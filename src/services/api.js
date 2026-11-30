@@ -65,6 +65,21 @@ export async function logout() {
   sessionStorage.removeItem(TOKEN_KEY)
 }
 
+export async function changePassword(currentPassword, newPassword) {
+  await delay(400)
+  const token = sessionStorage.getItem(TOKEN_KEY)
+  const id = token ? Number(token.split('-').pop()) : NaN
+  const users = readUsers()
+  const index = users.findIndex((user) => user.id === id)
+  if (index < 0 || users[index].password !== currentPassword) {
+    throw new Error('Current password is incorrect.')
+  }
+  const updatedUsers = users.slice()
+  updatedUsers[index] = { ...updatedUsers[index], password: newPassword, updatedAt: new Date().toISOString() }
+  writeUsers(updatedUsers)
+  return { updated: true }
+}
+
 export async function sendVerificationCode(email) {
   await delay(500)
   console.info(`[mock] verification code for ${email}: ${MOCK_CODE}`)

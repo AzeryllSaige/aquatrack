@@ -25,7 +25,11 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
-  return <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>
+  const changePassword = useCallback(async (currentPassword, newPassword) => (
+    api.changePassword(currentPassword, newPassword)
+  ), [])
+
+  return <AuthContext.Provider value={{ user, loading, login, logout, changePassword }}>{children}</AuthContext.Provider>
 }
 
 export const useAuth = () => useContext(AuthContext)

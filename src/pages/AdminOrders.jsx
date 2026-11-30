@@ -1,49 +1,61 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon.jsx'
 import StatusBar from '../components/StatusBar.jsx'
 import BottomNav from '../components/BottomNav.jsx'
 import { useSimulation } from '../context/SimulationContext.jsx'
+import { countOrderItems, formatCurrency, formatOrderStatus, formatOrderTime } from '../services/simulationRepository.js'
 
 const filters = ['All', 'Preparing', 'Out for Delivery', 'Delivered', 'Cancelled']
 
 export default function AdminOrders() {
   const navigate = useNavigate()
-  const { orders } = useSimulation()
+  const location = useLocation()
+  const { orders, customers } = useSimulation()
   const [activeFilter, setActiveFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
+  const customersById = Object.fromEntries(customers.map((customer) => [customer.id, customer]))
 
-  const filteredOrders = orders.filter((order) => {
-    const matchesFilter = activeFilter === 'All' || order.status === activeFilter
-    const matchesSearch = !searchQuery || order.id.toLowerCase().includes(searchQuery.toLowerCase()) || order.name.toLowerCase().includes(searchQuery.toLowerCase())
-    return matchesFilter && matchesSearch
-  })
+  const filteredOrders = useMemo(() => orders.filter((order) => {
+    const statusMatches = activeFilter === 'All' || formatOrderStatus(order.status) === activeFilter
+    const customerName = customersById[order.customerId]?.name ?? ''
+    const query = searchQuery.trim().toLowerCase()
+    const searchMatches = !query || order.id.toLowerCase().includes(query) || customerName.toLowerCase().includes(query)
+    return statusMatches && searchMatches
+  }), [activeFilter, customersById, orders, searchQuery])
+
+  const backTo = location.pathname.startsWith('/admin') ? '/admin/dashboard' : '/home'
 
   return (
-    <div className="screen">
-      <div className="screen-header">
+    <div className="screen figma-screen">
+      <div className="screen-header figma-header">
         <StatusBar />
-        <header className="orders-header">
-          <div className="orders-header-top">
-            <div className="orders-title-group">
-              <div className="orders-page-title">Orders</div>
-              <div className="orders-page-sub">Manage all water delivery orders</div>
+        <header className="figma-list-header">
+          <div className="figma-page-heading">
+            <button type="button" className="figma-back-button" onClick={() => navigate(backTo)} aria-label="Back">
+              <Icon name="arrow-left" size={17} />
+            </button>
+            <div>
+              <h1>Orders</h1>
+              <p>Manage and track all customer orders.</p>
             </div>
           </div>
-          <div className="search-bar">
-            <Icon name="search" size={18} color="#94a3b8" />
+          <label className="figma-search">
+            <Icon name="search" size={17} />
             <input
-              type="text"
-              placeholder="Search orders..."
+              type="search"
+              placeholder="Search order number, customer name..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              aria-label="Search order number or customer name"
             />
-          </div>
-          <div className="filter-scroll">
+          </label>
+          <div className="figma-filter-row" role="group" aria-label="Filter orders">
             {filters.map((filter) => (
               <button
+                type="button"
                 key={filter}
-                className={`filter-chip ${activeFilter === filter ? 'active' : ''}`}
+                className={`figma-filter-chip${activeFilter === filter ? ' active' : ''}`}
                 onClick={() => setActiveFilter(filter)}
               >
                 {filter}
@@ -53,58 +65,41 @@ export default function AdminOrders() {
         </header>
       </div>
 
-      <main className="screen-content">
-        <div className="order-list">
-          {filteredOrders.length > 0 ? (
-            filteredOrders.map((order) => (
-              <div
+      <main className="screen-content figma-content figma-orders-content">
+        <div className="figma-orders-list">
+          {filteredOrders.length ? filteredOrders.map((order) => {
+            const customer = customersById[order.customerId]
+            return (
+              <button
+                type="button"
                 key={order.id}
-                className="order-card-admin"
-                onClick={() => navigate('/admin/order-details', { state: { order } })}
+                className="figma-order-card"
+                onClick={() => navigate('/admin/order-details', { state: { orderId: order.id } })}
               >
-                <div className="order-card-row">
-                  <div className="order-card-icon">
-                    <Icon name="cart" size={18} />
-                  </div>
-                  <div className="order-card-info">
-                    <div className="order-card-id-row">
-                      <div className="order-card-id">{order.id}</div>
-                      <div className="order-card-amount">{order.amount}</div>
-                    </div>
-                    <div className="order-card-name">{order.name}</div>
-                    <div className="order-card-time">
-                      <Icon name="clock" size={12} color="#94a3b8" />
-                      <span>{order.time}</span>
-                    </div>
-                  </div>
-                  <div className="order-card-status">
-                    <span className={`status-pill ${order.status.toLowerCase().replace(/ /g, '-')}`}>
-                      {order.status}
-                    </span>
-                  </div>
-                </div>
-                <div className="order-card-footer">
-                  <div className="order-card-meta">
-                    <Icon name="droplet" size={12} color="#6b758c" />
-                    <span>{order.items}</span>
-                  </div>
-                  <div className="order-card-meta">
-                    <Icon name="bike" size={12} color="#6b758c" />
-                    <span>{order.rider}</span>
-                  </div>
-                  <Icon name="chevron-right" size={16} color="#94a3b8" />
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="order-list-empty">No orders found</div>
-          )}
+                <span className="figma-order-icon"><Icon name="bag" size={18} /></span>
+                <span className="figma-order-main">
+                  <span className="figma-order-card-top">
+                    <strong>#{order.id}</strong>
+                    <span className="figma-order-total">{formatCurrency(order.totalAmount)}</span>
+                  </span>
+                  <span className="figma-order-customer">{customer?.name ?? 'Customer'}</span>
+                  <small className="figma-order-time"><Icon name="clock" size={10} /> Today, {formatOrderTime(order.placedAt)}</small>
+                  <span className="figma-order-meta">
+                    <span><Icon name="cart" size={11} /> {countOrderItems(order)} {countOrderItems(order) === 1 ? 'item' : 'items'}</span>
+                    <span><Icon name="map-pin" size={11} /> {order.distanceKm.toFixed(1)} km</span>
+                  </span>
+                </span>
+                <span className="figma-order-card-trailing">
+                  <span className={`figma-status-pill ${order.status.replaceAll('_', '-')}`}>{formatOrderStatus(order.status)}</span>
+                  <Icon name="chevron-right" size={15} />
+                </span>
+              </button>
+            )
+          }) : <div className="figma-empty">No orders found</div>}
         </div>
       </main>
 
-      <div className="screen-footer">
-        <BottomNav />
-      </div>
+      <div className="screen-footer"><BottomNav /></div>
     </div>
   )
 }

@@ -1,132 +1,65 @@
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext.jsx'
-import Icon from '../components/Icon.jsx'
-import StatusBar from '../components/StatusBar.jsx'
-import BottomNav from '../components/BottomNav.jsx'
-import { useSimulation } from '../context/SimulationContext.jsx'
+import { useAuth } from '../context/AuthContext'
+import Icon from '../components/Icon'
+import BottomNav from '../components/BottomNav'
+import StatusBar from '../components/StatusBar'
 
-const settingsSections = [
-  {
-    title: 'Account',
-    items: [
-      { label: 'Edit Profile', icon: 'user', route: 'edit-profile' },
-      { label: 'Change Password', icon: 'lock', route: 'change-password' },
-      { label: 'Security', icon: 'shield', route: 'security' },
-      { label: 'Notifications', icon: 'bell', route: 'notifications' },
-      { label: 'Language', icon: 'globe', route: 'language' },
-    ]
-  },
-  {
-    title: 'Store Management',
-    items: [
-      { label: 'Store Profile', icon: 'edit', route: 'edit-store-profile' },
-      { label: 'Operating Hours', icon: 'clock', route: 'operating-hours' },
-      { label: 'Payment Methods', icon: 'credit-card', route: 'payment-settings' },
-      { label: 'Order Notifications', icon: 'bell', route: 'order-notifications' },
-    ]
-  },
-  {
-    title: 'User Management',
-    items: [
-      { label: 'Manage Customers', icon: 'users', route: 'customers' },
-      { label: 'Manage Admins', icon: 'user-plus', route: 'manage-admins' },
-      { label: 'Manage Riders', icon: 'bike', route: 'manage-riders' },
-    ]
-  },
-  {
-    title: 'Advanced',
-    items: [
-      { label: 'Add Admin', icon: 'user-plus', route: 'add-admin' },
-      { label: 'Add Rider', icon: 'user-plus', route: 'add-rider' },
-      { label: 'Enable/Disable Accounts', icon: 'lock', route: 'enable-disable' },
-    ]
-  }
+const settingsItems = [
+  { title: 'Manage Users', description: 'Add, remove, and manage user accounts', icon: 'users', path: '/admin/manage-users' },
+  { title: 'Store Settings', description: 'Update store information and preferences', icon: 'store', path: '/admin/store-settings' },
+  { title: 'Security', description: 'Manage security settings and access', icon: 'shield', path: '/admin/security' },
+  { title: 'Application Settings', description: 'Configure app preferences', icon: 'settings', path: '/admin/application-settings' },
+  { title: 'Disabled Accounts', description: 'Manage disabled accounts', icon: 'ban', path: '/admin/disabled-accounts' },
 ]
 
 export default function AdminSettings() {
   const navigate = useNavigate()
   const { user, logout } = useAuth()
-  const { storeProfile, paymentSettings, updateStoreProfile, updatePaymentSettings } = useSimulation()
-  const firstName = user?.name?.split(' ')[0] || 'Admin'
 
-  const [savedStore, setSavedStore] = useState(false)
-  const [savedPayment, setSavedPayment] = useState(false)
-
-  const handleLogout = () => {
-    logout()
+  const handleLogout = async () => {
+    await logout()
     navigate('/login')
   }
 
-  const handleSaveStore = () => {
-    updateStoreProfile({ name: storeProfile.name, operatingHours: storeProfile.operatingHours, paymentEnabled: storeProfile.paymentEnabled })
-    setSavedStore(true)
-  }
-
-  const handleSavePayment = () => {
-    updatePaymentSettings({ cashless: paymentSettings.cashless, mobilePayments: paymentSettings.mobilePayments })
-    setSavedPayment(true)
-  }
-
   return (
-    <div className="screen">
-      <div className="screen-header">
+    <div className="figma-screen settings-home-screen">
+      <div className="settings-home-heading">
         <StatusBar />
-        <header className="admin-header">
-          <div className="admin-top">
-            <div className="admin-logo">
-              <Icon name="droplet" size={24} color="#0b6e99" />
-            </div>
-            <div>
-              <div className="admin-brand-name">AquaTrack</div>
-              <div className="admin-brand-tag">Admin Settings</div>
-            </div>
-          </div>
-          <div className="admin-greet">
-            <div className="admin-greet-name">Good morning, {firstName}!</div>
-            <div className="admin-greet-sub">Configure your admin panel and store settings.</div>
-          </div>
+        <header className="settings-home-header">
+          <button className="settings-home-back" onClick={() => navigate('/admin/dashboard')} aria-label="Back to dashboard"><Icon name="arrow-left" size={16} /></button>
+          <h1>Admin Settings</h1>
         </header>
       </div>
 
-      <main className="screen-content">
-        {settingsSections.map((section) => (
-          <div key={section.title} className="settings-section">
-            <h3 className="settings-section-title">{section.title}</h3>
-            <div className="settings-list">
-              {section.items.map((item) => (
-                <button
-                  key={item.label}
-                  className="settings-item"
-                  onClick={() => navigate(`/admin/${item.route}`)}
-                >
-                  <div className="settings-item-icon">
-                    <Icon name={item.icon} size={20} />
-                  </div>
-                  <div className="settings-item-label">{item.label}</div>
-                  <Icon name="chevron-right" size={18} color="#94a3b8" />
-                </button>
-              ))}
-            </div>
+      <div className="settings-home-content">
+        <section className="settings-profile-card">
+          <div className="settings-profile-avatar"><Icon name="user" size={22} /></div>
+          <div className="settings-profile-copy">
+            <strong>{user?.name || 'Admin User'}</strong>
+            <span>{user?.email || 'admin@store.com'}</span>
+            <small>Administrator</small>
           </div>
-        ))}
+        </section>
 
-        <div className="settings-section">
-          <h3 className="settings-section-title">Account Actions</h3>
-          <div className="settings-list">
-            <button className="settings-item settings-item-danger" onClick={handleLogout}>
-              <div className="settings-item-icon">
-                <Icon name="logout" size={20} />
-              </div>
-              <div className="settings-item-label">Log Out</div>
+        <div className="settings-action-list">
+          {settingsItems.map((item) => (
+            <button className="settings-action-card" key={item.path} onClick={() => navigate(item.path)}>
+              <span className="settings-action-icon"><Icon name={item.icon} size={19} /></span>
+              <span className="settings-action-copy">
+                <strong>{item.title}</strong>
+                <small>{item.description}</small>
+              </span>
+              <Icon name="chevron-right" size={17} />
             </button>
-          </div>
+          ))}
         </div>
-      </main>
 
-      <div className="screen-footer">
-        <BottomNav />
+        <button className="settings-logout-button" onClick={handleLogout}>
+          <Icon name="logout" size={17} />
+          <span>Log Out</span>
+        </button>
       </div>
+      <BottomNav />
     </div>
   )
 }
